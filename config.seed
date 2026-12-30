@@ -18,7 +18,8 @@
 # ---------- 1. 目标 ----------
 CONFIG_TARGET_x86=y
 CONFIG_TARGET_x86_64=y
-CONFIG_TARGET_x86_64_Generic=y
+# 注：25.12 的 x86/64 没有 CONFIG_TARGET_x86_64_Generic 这个符号（profile 已改成 Device/generic，
+# 是 64 子目标的唯一设备/默认设备），写了也会被 defconfig 静静丢掉，不要写。
 
 # ---------- 2. 镜像参数 ----------
 CONFIG_TARGET_KERNEL_PARTSIZE=32

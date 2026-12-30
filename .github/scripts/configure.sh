@@ -53,7 +53,6 @@ fi
 for sym in \
   "CONFIG_TARGET_x86=y" \
   "CONFIG_TARGET_x86_64=y" \
-  "CONFIG_TARGET_x86_64_Generic=y" \
   "CONFIG_TARGET_KERNEL_PARTSIZE=32" \
   "CONFIG_TARGET_ROOTFS_PARTSIZE=512" \
   "CONFIG_TARGET_ROOTFS_SQUASHFS=y" \
@@ -62,6 +61,11 @@ for sym in \
   "CONFIG_VDI_IMAGES=y"; do
   grep -qxF "$sym" .config || { echo "ERROR: image setting did not take: $sym"; exit 1; }
 done
+
+# 25.12 的 x86/64 没有 Profile/Generic 这种符号（改成 Device/generic），所以不查
+# CONFIG_TARGET_x86_64_Generic，只把实际存在的 target/profile/device 行打出来确认。
+echo "===== target/profile lines ====="
+grep -E '^CONFIG_TARGET_(x86|PROFILE|DEVICE|BOARD|SUBTARGET)' .config || true
 
 echo "===== key packages ====="
 grep -E '^CONFIG_PACKAGE_(luci-app-nikki|nikki|mihomo-meta|momo|luci-app-momo|luci-app-homeproxy|luci-app-openclash|docker|samba4-server|dnsmasq-full)=' .config || true
