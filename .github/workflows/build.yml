@@ -72,6 +72,8 @@ jobs:
           key: dl-${{ hashFiles('config.seed', 'feeds.conf.default') }}
           restore-keys: |
             dl-
+          # 即使编译中途失败也把已下载的源码存进 cache，下次不用重下
+          save-always: true
 
       - name: Prepare feeds
         run: |
