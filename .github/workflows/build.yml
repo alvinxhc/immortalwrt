@@ -28,7 +28,8 @@ concurrency:
 jobs:
   build:
     name: x86_64-generic / squashfs-combined-efi
-    runs-on: ubuntu-latest
+    # 固定 24.04，不要 ubuntu-latest：Ubuntu 25.10+ 的 uutils coreutils 会让 OpenWrt 镜像生成坏掉（fold -s2 / 镜像头截断）
+    runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
       CI_JOBS: ${{ github.event.inputs.jobs }}
