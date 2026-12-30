@@ -25,8 +25,20 @@ for attempt in 1 2 3; do
     | awk '{print $2}' | sed 's|^package/||' | sort -u > "$LOG_DIR/failed.txt" || true
   cat "$LOG_DIR/failed.txt"
   if [ ! -s "$LOG_DIR/failed.txt" ]; then
-    echo "no failing package parsed from log; last 80 lines:"
-    tail -n 80 "$LOG"
+    # 顶层 make 不开启 V=s 时，子 make 的输出被 OpenWrt 的 verbose.mk 丢到 /dev/null
+    # （子 make 失败只会看到一句 ERROR: ... failed to build），所以这里用 V=s 重跑
+    # 失败的那个目标，把真实报错打出来并落盘。
+    tgt=$(grep -oE 'ERROR: [^ ]+ failed to build' "$LOG" | awk '{print $2}' | head -1)
+    if [ -n "$tgt" ]; then
+      echo ">>> target-level failure: $tgt ; re-running with V=s for details (log: $LOG_DIR/verbose.log)"
+      df -h . | tail -1
+      make "$tgt/install" V=s 2>&1 | tee "$LOG_DIR/verbose.log" | tail -n 80
+      echo "--- verbose log tail ---"
+      tail -n 40 "$LOG_DIR/verbose.log"
+    else
+      echo "no failing package parsed from log; last 80 lines:"
+      tail -n 80 "$LOG"
+    fi
     break
   fi
   while IFS= read -r p; do

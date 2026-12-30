@@ -33,6 +33,8 @@ jobs:
     timeout-minutes: 355
     env:
       CI_JOBS: ${{ github.event.inputs.jobs }}
+      # ccache 上限（CONFIG_CCACHE=y，目录 $(TOPDIR)/.ccache）
+      CCACHE_MAXSIZE: 3G
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -63,7 +65,8 @@ jobs:
             file flex g++ g++-multilib gawk gcc-multilib gettext git libdw-dev \
             libelf-dev libncurses-dev libssl-dev libtool-bin patch pkg-config \
             python3-dev python3-jsonschema python3-pyelftools python3-setuptools \
-            rsync swig unzip wget zlib1g-dev zstd
+            rsync swig unzip wget zlib1g-dev zstd \
+            qemu-utils
 
       - name: Cache dl/
         uses: actions/cache@v6
@@ -74,6 +77,15 @@ jobs:
             dl-
           # 即使编译中途失败也把已下载的源码存进 cache，下次不用重下
           save-always: true
+
+      # ccache（CONFIG_CCACHE=y）。只有成功的 run 会保存；用 run_id 当 key + restore-keys 前缀匹配上一条
+      - name: Cache ccache
+        uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: |
+            ccache-
 
       - name: Prepare feeds
         run: |
@@ -121,6 +133,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: build-log
-          path: ${{ runner.temp }}/build.log
+          path: ${{ runner.temp }}/*.log
           if-no-files-found: ignore
           retention-days: 7
