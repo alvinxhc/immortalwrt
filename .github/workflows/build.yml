@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     env:
-      CI_JOBS: ${{ inputs.jobs }}
+      CI_JOBS: ${{ github.event.inputs.jobs }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
