@@ -19,9 +19,9 @@ Fork 自 `immortalwrt/immortalwrt`，分支 `custom-25.12` 直接基于 tag **v2
 - 目标：`x86/64` Generic，squashfs-combined-efi + gzip + VDI，`ROOTFS_PARTSIZE=512`、`KERNEL_PARTSIZE=32`
 - 官方 feeds：`feeds.conf.default` 里 tag 自带的 commit pin（packages / luci / routing / telephony / video）
 - 私有 feeds（工作流里追加）：`nikki`、`momo`（nikkinikki-org，两套透明代理前端 + mihomo-meta）
-- 透明代理四件套：nikki / momo / openclash / homeproxy（运行时只能启用一个，抢同一 tproxy 和 53）
+- 透明代理三套：nikki / momo / homeproxy（运行时只能启用一个，抢同一 tproxy 和 53）；openclash 已移除
 - DNS：dnsmasq-full、adguardhome、smartdns
-- 其它：docker、samba4、aria2/ariang、minidlna、filebrowser、wireguard、sqm、banip、ddns-go、frpc、netdata、ttyd、watchcat、nlbwmon 等（见 `config.seed`）
+- 其它：qbittorrent、docker、samba4、minidlna、filebrowser、wireguard、sqm、banip、ddns-go、frpc、netdata、ttyd、watchcat、nlbwmon 等（见 `config.seed`）；aria2/ariang 已移除
 - **不含**：tsubasa 相关插件（暂缓）；`qbittorrent`（在 `config.seed` 里注释掉了：上次源码编译时 pin 的 packages 里 qt6tools 配置失败，需要时取消注释再试）
 
 ## 触发编译
