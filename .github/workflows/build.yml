@@ -1,0 +1,123 @@
+# Build ImmortalWrt 25.12.x x86_64 (custom) — 只在手动触发时跑，push 不会自动触发
+#
+# 源码 = 本分支（基于 tag v25.12.3，上游文件一个没改，只加了这几个新文件）：
+#   config.seed                  包 / 镜像参数（唯一需要手改的地方）
+#   files/                       注入镜像的文件（uci-defaults/99-lan-ip 等）
+#   .github/scripts/configure.sh config.seed -> .config（defconfig + 补 zh-cn + 校验漏包）
+#   .github/scripts/build.sh     make -jN + 失败包串行重试（最多 3 轮）
+#
+# 官方 feeds 用 feeds.conf.default 里 tag 自带的 commit pin；
+# 私有 feed（nikki / momo）在 "Prepare feeds" 步追加。
+name: build-immortalwrt-x86_64
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'make -j（留空 = nproc）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: x86_64-generic / squashfs-combined-efi
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      CI_JOBS: ${{ inputs.jobs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Show version
+        run: |
+          cat version; echo
+          git log --oneline -1
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: false
+
+      - name: Install build dependencies
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake bison build-essential clang device-tree-compiler \
+            file flex g++ g++-multilib gawk gcc-multilib gettext git libdw-dev \
+            libelf-dev libncurses-dev libssl-dev libtool-bin patch pkg-config \
+            python3-dev python3-jsonschema python3-pyelftools python3-setuptools \
+            rsync swig unzip wget zlib1g-dev zstd
+
+      - name: Cache dl/
+        uses: actions/cache@v6
+        with:
+          path: dl
+          key: dl-${{ hashFiles('config.seed', 'feeds.conf.default') }}
+          restore-keys: |
+            dl-
+
+      - name: Prepare feeds
+        run: |
+          set -euo pipefail
+          cp feeds.conf.default feeds.conf
+          cat >> feeds.conf <<'EOF'
+          src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main
+          src-git momo  https://github.com/nikkinikki-org/OpenWrt-momo.git;main
+          EOF
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure (.config from config.seed)
+        run: bash .github/scripts/configure.sh
+
+      - name: Download package sources
+        run: make download -j8 || make download -j1 V=s
+
+      - name: Build
+        run: bash .github/scripts/build.sh
+
+      - name: Collect artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          cp -v bin/targets/x86/64/*squashfs-combined-efi.img.gz artifacts/
+          cp -v bin/targets/x86/64/*squashfs-combined-efi.vdi artifacts/ || true
+          cp -v bin/targets/x86/64/*.manifest artifacts/
+          for f in sha256sums config.buildinfo feeds.buildinfo; do
+            [ -f "bin/targets/x86/64/$f" ] && cp -v "bin/targets/x86/64/$f" artifacts/ || true
+          done
+          cp -v .config artifacts/config.full || true
+          ls -lh artifacts
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: immortalwrt-25.12.3-x86_64-custom
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
+          retention-days: 7

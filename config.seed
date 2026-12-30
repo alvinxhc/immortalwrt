@@ -1,0 +1,117 @@
+# ============================================================================
+# ImmortalWrt 25.12.x x86_64 自定义镜像 —— 配置种子
+#
+# 这是唯一需要手改的「包 / 镜像参数」清单。.github/scripts/configure.sh 会：
+#   1) 把这里的内容写进 .config
+#   2) make defconfig（展开依赖）
+#   3) 给每个启用的 luci-app-* 自动补 luci-i18n-*-zh-cn（feeds/luci + nikki + momo）
+#   4) 再 make defconfig
+#   5) 逐条核对：这里请求的每个 CONFIG_PACKAGE_* 是否还在最终 .config 里
+#      （defconfig 会静默丢掉不存在的符号，有 DROPPED 就直接失败）
+#
+# 日志 / 注意：
+#   - 25.12 用 apk（CONFIG_USE_APK default y），产物是 .apk（不是 .ipk）
+#   - 25.12 的 luci-app-passwall_INCLUDE_* 之类是 Kconfig 不可见残留，不代表包被编进去
+#   - 包的真实清单看镜像 manifest（bin/targets/x86/64/*.manifest）
+# ============================================================================
+
+# ---------- 1. 目标 ----------
+CONFIG_TARGET_x86=y
+CONFIG_TARGET_x86_64=y
+CONFIG_TARGET_x86_64_Generic=y
+
+# ---------- 2. 镜像参数 ----------
+CONFIG_TARGET_KERNEL_PARTSIZE=32
+CONFIG_TARGET_ROOTFS_PARTSIZE=512
+CONFIG_TARGET_ROOTFS_SQUASHFS=y
+# CONFIG_TARGET_ROOTFS_EXT4FS is not set
+CONFIG_TARGET_IMAGES_GZIP=y
+CONFIG_VDI_IMAGES=y
+
+# ---------- 3. 包 ----------
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_luci-ssl=y
+CONFIG_PACKAGE_luci-app-firewall=y
+CONFIG_PACKAGE_luci-app-package-manager=y
+CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+# 主题
+CONFIG_PACKAGE_luci-theme-argon=y
+CONFIG_PACKAGE_luci-app-argon-config=y
+# 透明代理（四件套；运行时只启用一个）
+CONFIG_PACKAGE_nikki=y
+CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_mihomo-meta=y
+CONFIG_PACKAGE_momo=y
+CONFIG_PACKAGE_luci-app-momo=y
+CONFIG_PACKAGE_luci-app-openclash=y
+CONFIG_PACKAGE_luci-app-homeproxy=y
+# DNS
+CONFIG_PACKAGE_adguardhome=y
+CONFIG_PACKAGE_luci-app-adguardhome=y
+CONFIG_PACKAGE_smartdns=y
+CONFIG_PACKAGE_luci-app-smartdns=y
+CONFIG_PACKAGE_dnsmasq-full=y
+# 网络与运维
+CONFIG_PACKAGE_ddns-go=y
+CONFIG_PACKAGE_luci-app-ddns-go=y
+CONFIG_PACKAGE_frpc=y
+CONFIG_PACKAGE_luci-app-frpc=y
+CONFIG_PACKAGE_sqm-scripts=y
+CONFIG_PACKAGE_luci-app-sqm=y
+CONFIG_PACKAGE_banip=y
+CONFIG_PACKAGE_luci-app-banip=y
+CONFIG_PACKAGE_chrony=y
+CONFIG_PACKAGE_luci-app-chrony=y
+CONFIG_PACKAGE_watchcat=y
+CONFIG_PACKAGE_luci-app-watchcat=y
+CONFIG_PACKAGE_nlbwmon=y
+CONFIG_PACKAGE_luci-app-nlbwmon=y
+CONFIG_PACKAGE_netdata=y
+CONFIG_PACKAGE_luci-app-netdata=y
+CONFIG_PACKAGE_ttyd=y
+CONFIG_PACKAGE_luci-app-ttyd=y
+CONFIG_PACKAGE_luci-app-wol=y
+CONFIG_PACKAGE_etherwake=y
+CONFIG_PACKAGE_hd-idle=y
+CONFIG_PACKAGE_luci-app-hd-idle=y
+CONFIG_PACKAGE_luci-app-diskman=y
+CONFIG_PACKAGE_vlmcsd=y
+CONFIG_PACKAGE_luci-app-vlmcsd=y
+# NAS / 下载
+CONFIG_PACKAGE_luci-app-samba4=y
+CONFIG_PACKAGE_samba4-server=y
+CONFIG_PACKAGE_wsdd2=y
+CONFIG_PACKAGE_avahi-dbus-daemon=y
+# qBittorrent 依赖 qt6tools/host，25.12.2 的 pin 版 packages 里 qt6tools 6.9.3 配置失败，
+# 上一轮本地源码编译因此没把它编进镜像（IMAGEBUILDER 版有，源码版没有）。
+# 25.12.3 是否已修未验证；要试就取消下面两行注释，编失败时按日志单独调。
+# CONFIG_PACKAGE_qbittorrent=y
+# CONFIG_PACKAGE_luci-app-qbittorrent=y
+CONFIG_PACKAGE_aria2=y
+CONFIG_PACKAGE_ariang=y
+CONFIG_PACKAGE_luci-app-aria2=y
+CONFIG_PACKAGE_minidlna=y
+CONFIG_PACKAGE_luci-app-minidlna=y
+CONFIG_PACKAGE_filebrowser=y
+CONFIG_PACKAGE_luci-app-filebrowser=y
+# 容器
+CONFIG_PACKAGE_docker=y
+CONFIG_PACKAGE_dockerd=y
+CONFIG_PACKAGE_docker-compose=y
+CONFIG_PACKAGE_containerd=y
+CONFIG_PACKAGE_luci-app-dockerman=y
+# WireGuard
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_rpcd-mod-wireguard=y
+# 工具
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_nano=y
+CONFIG_PACKAGE_tmux=y
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_openssh-sftp-server=y
+CONFIG_PACKAGE_parted=y
+CONFIG_PACKAGE_resize2fs=y
+CONFIG_PACKAGE_lm-sensors=y
+CONFIG_PACKAGE_smartmontools=y
