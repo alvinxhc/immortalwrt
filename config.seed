@@ -34,9 +34,8 @@ CONFIG_PACKAGE_luci-ssl=y
 CONFIG_PACKAGE_luci-app-firewall=y
 CONFIG_PACKAGE_luci-app-package-manager=y
 CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
-# 主题
+# 主题（25.12.3 的 luci 里 argon 已升到 3.1.x：配置页并进 luci-theme-argon，原 luci-app-argon-config 包已不存在）
 CONFIG_PACKAGE_luci-theme-argon=y
-CONFIG_PACKAGE_luci-app-argon-config=y
 # 透明代理（四件套；运行时只启用一个）
 CONFIG_PACKAGE_nikki=y
 CONFIG_PACKAGE_luci-app-nikki=y
